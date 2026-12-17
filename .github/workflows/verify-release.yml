@@ -25,23 +25,26 @@ jobs:
   published-action:
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.expected-sha || github.sha }}
           persist-credentials: false
+
       # `uses: owner/repo@ref` cannot use an expression. Download the public tag
       # explicitly, verify its commit, then run that complete downloaded action.
       - name: Download published major tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7
         with:
           repository: WhiteKiwi/actions-volume-cache
           ref: ${{ inputs.major-tag || 'v1' }}
           path: .cache/published-action
           persist-credentials: false
+
       - name: Verify downloaded release commit
         env:
           EXPECTED_SHA: ${{ inputs.expected-sha }}
@@ -51,15 +54,18 @@ jobs:
           if [ -n "$EXPECTED_SHA" ]; then
             test "$actual_sha" = "$EXPECTED_SHA"
           fi
+
       - name: Prepare synthetic volume
         run: |
           mkdir -p "$RUNNER_TEMP/avc-release"
           echo "AVC_LIFECYCLE_VOLUME=$RUNNER_TEMP/avc-release" >> "$GITHUB_ENV"
+
       # The observer's post runs after the published action's save post.
       - name: Observe published action save
         uses: ./tests/fixtures/post-observer
         with:
           expected: saved
+
       - name: Use downloaded published action
         id: cache
         uses: ./.cache/published-action
@@ -67,6 +73,7 @@ jobs:
           path: .cache/lifecycle-target
           key: lifecycle
           volume-path: ${{ env.AVC_LIFECYCLE_VOLUME }}
+
       - name: Verify cold miss and create output
         env:
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}

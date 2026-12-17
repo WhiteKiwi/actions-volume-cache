@@ -10,31 +10,40 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   expected-failure:
     name: lifecycle-failure
     runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
+
       - name: Prepare synthetic volume
         run: |
           mkdir -p "$RUNNER_TEMP/avc-lifecycle"
           echo "AVC_LIFECYCLE_VOLUME=$RUNNER_TEMP/avc-lifecycle" >> "$GITHUB_ENV"
+
       - name: Observe post-job result
         uses: ./tests/fixtures/post-observer
         with:
           expected: absent
+
       - name: Volume cache
         uses: ./
         with:
           path: .cache/lifecycle-target
           key: lifecycle
           volume-path: ${{ env.AVC_LIFECYCLE_VOLUME }}
+
       - name: Create build output
         run: |
           mkdir -p .cache/lifecycle-target
           printf 'lifecycle-data' > .cache/lifecycle-target/value
+
       - name: Expected failure
         run: exit 7
 
