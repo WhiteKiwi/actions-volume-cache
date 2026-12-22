@@ -8,31 +8,44 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   test:
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.27.2'
           cache: false
+
       - name: Install pnpm locally
         run: |
           npm install --prefix "$RUNNER_TEMP/pnpm" pnpm@11.25.0
           echo "$RUNNER_TEMP/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+
       - run: pnpm install --frozen-lockfile
+
       - run: pnpm check
+
       - run: pnpm exec prettier --check .
+
       - name: Verify Go formatting
         run: test -z "$(gofmt -l lock-helper)"
+
       - name: Verify reproducible distributables
         run: git diff --exit-code -- dist
 
@@ -40,21 +53,25 @@ jobs:
     name: lifecycle-success (${{ matrix.runner }})
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
+
       - name: Prepare synthetic volume
         run: |
           mkdir -p "$RUNNER_TEMP/avc-lifecycle"
           echo "AVC_LIFECYCLE_VOLUME=$RUNNER_TEMP/avc-lifecycle" >> "$GITHUB_ENV"
+
       # Post steps run in reverse registration order. The observer verifies the
       # cache after its save post step has run.
       - name: Observe post-job result
         uses: ./tests/fixtures/post-observer
         with:
           expected: saved
+
       - name: Volume cache
         id: cache
         uses: ./
@@ -62,6 +79,7 @@ jobs:
           path: .cache/lifecycle-target
           key: lifecycle
           volume-path: ${{ env.AVC_LIFECYCLE_VOLUME }}
+
       - name: Verify cold miss and create build output
         env:
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
