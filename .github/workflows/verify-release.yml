@@ -30,7 +30,7 @@ jobs:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.expected-sha || github.sha }}
           persist-credentials: false
@@ -38,7 +38,7 @@ jobs:
       # `uses: owner/repo@ref` cannot use an expression. Download the public tag
       # explicitly, verify its commit, then run that complete downloaded action.
       - name: Download published major tag
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: WhiteKiwi/actions-volume-cache
           ref: ${{ inputs.major-tag || 'v1' }}
