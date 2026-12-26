@@ -44,7 +44,9 @@ jobs:
       - run: pnpm exec prettier --check .
 
       - name: Verify Go formatting
-        run: test -z "$(gofmt -l lock-helper)"
+        run: |
+          unformatted=$(gofmt -l lock-helper)
+          test -z "$unformatted"
 
       - name: Verify reproducible distributables
         run: git diff --exit-code -- dist
