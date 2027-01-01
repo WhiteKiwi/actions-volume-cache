@@ -17,7 +17,7 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/glob": "^0.7.0",
-    "minimatch": "^11.0.31"
+    "minimatch": "^11.0.33"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
