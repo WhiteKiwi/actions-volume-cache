@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/WhiteKiwi/actions-volume-cache/compare/v1.1.0...v1.1.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* remediate cache action dependencies ([#26](https://github.com/WhiteKiwi/actions-volume-cache/issues/26)) ([ebae5ae](https://github.com/WhiteKiwi/actions-volume-cache/commit/ebae5aeb4a33c1961c1a476ee36a77e6669e8a8f))
+* update minimatch to verified patched release ([#29](https://github.com/WhiteKiwi/actions-volume-cache/issues/29)) ([c859fad](https://github.com/WhiteKiwi/actions-volume-cache/commit/c859fada7e80ced8af9659adf54e5f12c3a964f3))
+
 ## [1.1.0](https://github.com/WhiteKiwi/actions-volume-cache/compare/v1.0.3...v1.1.0) (2026-10-17)
 
 
